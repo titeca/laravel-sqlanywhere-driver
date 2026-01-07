@@ -26,12 +26,26 @@ class ServiceProvider extends IlluminateServiceProvider
     {
         // Add database driver
         $this->app->resolving('db', function ($db) {
-            $db->extend('sqlanywhere', function($config, $name) {
+
+            // Register the sqlanywhere connection via ODBC.
+            $db->extend('odbc:sqlanywhere', function ($config, $name) {
 
                 $config = Arr::prepend($config, $name, 'name');
-                $connector = new Database\Connector;
+                $connector = new Connectors\OdbcConnector;
 
-                return new Database\Connection(
+                return new Connections\OdbcConnection(
+                    $connector->connect($config),
+                    @$config['database'] ?: '', @$config['prefix'] ?: '', $config
+                );
+            });
+
+            // Register the legacy sqlanywhere connection via the php extension.
+            $db->extend('sqlanywhere', function ($config, $name) {
+
+                $config = Arr::prepend($config, $name, 'name');
+                $connector = new Connectors\SqlAnywhereConnector;
+
+                return new Connections\SqlAnywhereConnection(
                     $connector->connect($config),
                     @$config['database'] ?: '', @$config['prefix'] ?: '', $config
                 );

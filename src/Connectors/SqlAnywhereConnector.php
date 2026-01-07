@@ -1,17 +1,21 @@
 <?php
 
-namespace Titeca\SqlAnywhere\Database;
+namespace Titeca\SqlAnywhere\Connectors;
 
-use Illuminate\Database\Connectors\Connector as BaseConnector;
+use Deprecated;
+use Illuminate\Database\Connectors\Connector;
 use Illuminate\Database\Connectors\ConnectorInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PDO;
 use Throwable;
+use Titeca\SqlAnywhere\Driver\Client;
 use Titeca\SqlAnywhere\Exceptions;
-use Titeca\SqlAnywhere\PDO\Client;
 
-class Connector extends BaseConnector implements ConnectorInterface
+/**
+ * @deprecated SQL Anywhere driver is no longer maintained. Use the ODBC driver instead.
+ */
+class SqlAnywhereConnector extends Connector implements ConnectorInterface
 {
     /**
      * The default PDO connection options.
@@ -26,8 +30,7 @@ class Connector extends BaseConnector implements ConnectorInterface
     /**
      * Establish a database connection.
      *
-     * @param  array  $config
-     * @return \Titeca\SqlAnywhere\PDO\Client
+     * @return \Titeca\SqlAnywhere\Driver\Client
      */
     public function connect(array $config)
     {
@@ -50,23 +53,20 @@ class Connector extends BaseConnector implements ConnectorInterface
      * @param  string  $username
      * @param  string  $password
      * @param  array  $options
-     * @return \Titeca\SqlAnywhere\PDO\Client
      */
-    protected function createPdoConnection($dsn, $username, $password, $options) : Client
+    protected function createPdoConnection($dsn, $username, $password, $options): Client
     {
         return new Client($dsn, $options);
     }
 
     /**
      * Create a DSN string from a configuration.
-     *
-     * @param  array $config
-     * @return string
      */
-	protected function getDsn(array $config): string
+    protected function getDsn(array $config): string
     {
-        if ($missing = implode(", ", array_diff(['host', 'port', 'database', 'username', 'password'], array_keys($config))))
+        if ($missing = implode(', ', array_diff(['host', 'port', 'database', 'username', 'password'], array_keys($config)))) {
             throw new Exceptions\ConnectorException("Failed to compile data source name due missing configuration parameters: \"{$missing}\"");
+        }
 
         $dsn = Collection::make([
             'commlinks' => "tcpip{host={$config['host']}:{$config['port']}}",
@@ -75,25 +75,24 @@ class Connector extends BaseConnector implements ConnectorInterface
             'dbn' => $config['database'],
         ]);
 
-        if (isset($config['server']))
+        if (isset($config['server'])) {
             $dsn->put('eng', $config['server']);
+        }
 
-        if (isset($config['charset']))
+        if (isset($config['charset'])) {
             $dsn->put('charset', $config['charset']);
+        }
 
-		return $dsn->map(fn($value, $key) => "{$key}={$value}")->implode(";");
+        return $dsn->map(fn ($value, $key) => "{$key}={$value}")->implode(';');
     }
 
     /**
      * Determine if the given exception was caused by a lost connection.
-     *
-     * @param  \Throwable  $e
-     * @return bool
      */
     protected function causedByLostConnection(Throwable $e): bool
     {
         return Str::contains($e->getMessage(), [
-        	'Authentication violation',
+            'Authentication violation',
             'server has gone away',
             'no connection to the server',
             'Lost connection',
@@ -111,7 +110,7 @@ class Connector extends BaseConnector implements ConnectorInterface
             'Physical connection is not usable',
             'TCP Provider: Error code 0x68',
             'Name or service not known',
-            'Not connected to a database'
+            'Not connected to a database',
         ]);
     }
 }

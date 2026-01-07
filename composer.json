@@ -3,7 +3,7 @@
     "description": "Laravel database driver to connect to a sqlanywhere database instance",
     "type": "library",
     "license": "MIT",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "authors": [
         {
             "name": "Stijn Goethals",
@@ -11,11 +11,15 @@
         }
     ],
     "keywords": [
-        "laravel", "database", "driver", "sqlanywhere", "sybase"
+        "laravel",
+        "database",
+        "driver",
+        "odbc",
+        "pdo",
+        "sqlanywhere"
     ],
     "require": {
         "php": ">=8.2",
-		"ext-sqlanywhere": "*",
         "illuminate/database": "^9.0|^10.0|^11.0|^12.0",
         "illuminate/support": "^9.0|^10.0|^11.0|^12.0"
     },
@@ -28,10 +32,7 @@
         "laravel": {
             "providers": [
                 "Titeca\\SqlAnywhere\\ServiceProvider"
-            ],
-			"aliases": {
-                "SqlAnywhere": "Titeca\\SqlAnywhere\\PDO\\Client"
-            }
+            ]
         }
     }
 }
