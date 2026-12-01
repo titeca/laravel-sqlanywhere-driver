@@ -62,10 +62,11 @@ class SqlAnywhereConnection extends Connection
      *
      * @param  string  $query
      * @param  array  $bindings
-     * @param  $useReadPdo  = true
+     * @param  bool  $useReadPdo
+     * @param  array  $fetchUsing
      * @return array
      */
-    public function select($query, $bindings = [], $useReadPdo = true)
+    public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
         return $this->run($query, $bindings, function ($query, $bindings) {
             if ($this->pretending()) {
